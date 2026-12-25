@@ -1,0 +1,32 @@
+name: Windows build and tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run engine tests
+        run: ./test.ps1
+      - name: Build portable application and installer
+        run: ./build.ps1
+      - name: Upload Windows executables
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyFlip-Windows-x64
+          if-no-files-found: error
+          path: |
+            dist/KeyFlip.exe
+            dist/KeyFlip-Setup.exe
